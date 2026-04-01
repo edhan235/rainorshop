@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rain or Shop — Chicago · Street Style Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#FAFAF8;--text:#1a1a1a;--muted:#888;--border:#e8e8e4;--accent:#2d2d2d;--pin:#c44}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.serif{font-family:'Playfair Display',serif}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:100;background:rgba(250,250,248,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+nav .logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;letter-spacing:-0.5px}
+nav .logo span{font-weight:400;font-style:italic;color:var(--muted)}
+.pin-btn{background:none;border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.pin-btn.active{background:var(--pin);color:#fff;border-color:var(--pin)}
+
+/* Hero */
+.hero{background:#1a1a1a;color:#fff;padding:32px 20px 24px;text-align:center}
+.hero .edition{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:6px}
+.hero h1{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
+.hero .week{font-size:13px;color:rgba(255,255,255,0.5);font-weight:300}
+.hero .summary{font-size:13px;color:rgba(255,255,255,0.4);max-width:400px;margin:10px auto 0;line-height:1.6}
+
+/* Day strip */
+.day-strip{display:flex;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.day-strip::-webkit-scrollbar{display:none}
+.day-tab{flex:1;min-width:72px;padding:14px 8px;text-align:center;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.day-tab.active{border-bottom-color:var(--text)}
+.day-tab .d-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.day-tab.active .d-name{color:var(--text)}
+.day-tab .d-icon{font-size:20px;margin:4px 0 2px}
+.day-tab .d-temp{font-size:18px;font-weight:700}
+.day-tab .d-low{font-size:10px;color:var(--muted)}
+
+/* Day detail */
+.day-detail{background:#fff;padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.day-detail h2{font-family:'Playfair Display',serif;font-size:20px;font-weight:700}
+.day-detail .meta{font-size:12px;color:var(--muted)}
+.day-detail .pills{display:flex;gap:6px}
+.day-detail .pill{background:#f5f5f3;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:600;color:#555}
+
+/* Style tabs */
+.style-tabs{display:flex;background:#fff;border-bottom:1px solid var(--border)}
+.style-tab{flex:1;padding:13px;text-align:center;font-size:13px;font-weight:400;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.style-tab.active{font-weight:700;color:var(--text);border-bottom-color:var(--text)}
+
+/* Image */
+.look-image{width:100%;max-width:600px;margin:0 auto;display:block}
+.look-image img{width:100%;display:block}
+
+/* Outfit text */
+.outfit-text{max-width:600px;margin:0 auto;padding:20px 20px 16px}
+.outfit-text p{font-size:15px;line-height:1.7;color:#444}
+
+/* Products section */
+.products-section{max-width:600px;margin:0 auto;padding:0 16px 24px}
+.products-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;padding:0 4px}
+.products-header h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+.products-header span{font-size:11px;color:var(--muted)}
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.05);position:relative;transition:transform .2s}
+.product-card:hover{transform:translateY(-2px)}
+.product-img{width:100%;height:150px;background:#f5f5f3;display:flex;align-items:center;justify-content:center;font-size:28px}
+.product-pin{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:14px;background:rgba(0,0,0,0.35);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;transition:all .15s}
+.product-pin.pinned{background:var(--pin)}
+.product-cat{position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.5);border-radius:4px;padding:2px 6px;font-size:8px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.5px}
+.product-info{padding:10px 12px 12px}
+.product-brand{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px}
+.product-name{font-size:11px;font-weight:500;margin-top:2px;line-height:1.3;height:28px;overflow:hidden}
+.product-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.product-price{font-size:14px;font-weight:700}
+.product-rating{font-size:9px;color:var(--muted)}
+.product-buy{display:block;margin-top:8px;background:var(--text);color:#fff;text-align:center;padding:7px;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;text-decoration:none;transition:opacity .2s}
+.product-buy:hover{opacity:0.85}
+
+/* CTA */
+.cta{max-width:600px;margin:0 auto;padding:0 16px 20px}
+.cta-box{background:var(--text);border-radius:16px;padding:28px 20px;text-align:center;color:#fff}
+.cta-box h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-top:8px}
+.cta-box p{font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px}
+.cta-box button{margin-top:14px;background:#fff;color:var(--text);border:none;border-radius:10px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* Cities */
+.more-cities{max-width:600px;margin:0 auto;padding:16px 20px 40px}
+.more-cities h4{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.cities-wrap{display:flex;gap:6px;flex-wrap:wrap}
+.city-chip{background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;color:#555;cursor:pointer;transition:background .15s}
+.city-chip:hover{background:#f0f0ee}
+
+/* Pinned overlay */
+.pinned-page{display:none;max-width:600px;margin:0 auto;padding:16px 20px}
+.pinned-page.show{display:block}
+.pinned-page .back{font-size:13px;color:var(--text);font-weight:600;cursor:pointer;margin-bottom:16px;display:inline-block;text-decoration:none;border-bottom:1px solid var(--border)}
+.pinned-page h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;margin-bottom:4px}
+.pinned-page .sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.main-content{transition:opacity .2s}
+.main-content.hidden{display:none}
+.pinned-empty{text-align:center;padding:60px 20px;background:#fff;border-radius:16px}
+.pinned-empty .icon{font-size:40px;margin-bottom:10px}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp 0.4s ease both}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Rain <span>or</span> Shop</div>
+  <button class="pin-btn" onclick="togglePinned()">📌 <span id="pin-count">My Looks</span></button>
+</nav>
+
+<div class="main-content" id="main-content">
+
+<div class="hero">
+  <div class="edition">Street Style Edition · Chicago</div>
+  <h1 class="serif">April 1 — 7, 2026</h1>
+  <div class="week">Week of April 1, 2026</div>
+  <div class="summary">Wild week ahead — rain and wind through Tuesday, a gorgeous Thursday, then a cold front crashes the party Saturday. Plan accordingly.</div>
+</div>
+
+<div class="day-strip" id="day-strip"></div>
+<div class="day-detail" id="day-detail"></div>
+<div class="style-tabs" id="style-tabs"></div>
+<div class="look-image" id="look-image"></div>
+<div class="outfit-text" id="outfit-text"></div>
+<div class="products-section">
+  <div class="products-header">
+    <h3 class="serif">Shop This Look</h3>
+    <span id="product-count"></span>
+  </div>
+  <div class="products-grid" id="products-grid"></div>
+</div>
+
+<div class="cta">
+  <div class="cta-box">
+    <div style="font-size:24px">🧣</div>
+    <h3 class="serif">Get next week's outfits first</h3>
+    <p>Free weekly text · Your city · Your style</p>
+    <button>Sign up →</button>
+  </div>
+</div>
+
+<div class="more-cities">
+  <h4>More Cities</h4>
+  <div class="cities-wrap">
+    <div class="city-chip">New York</div><div class="city-chip">Austin</div><div class="city-chip">Miami</div><div class="city-chip">Seattle</div><div class="city-chip">Denver</div><div class="city-chip">San Francisco</div><div class="city-chip">Los Angeles</div><div class="city-chip">Boston</div>
+  </div>
+</div>
+
+</div>
+
+<div class="pinned-page" id="pinned-page">
+  <a class="back" onclick="togglePinned()">← Back to outfits</a>
+  <h2 class="serif">My Pinned Looks 📌</h2>
+  <div class="sub" id="pinned-sub"></div>
+  <div class="products-grid" id="pinned-grid"></div>
+  <div class="pinned-empty" id="pinned-empty"><div class="icon">📌</div><div style="font-size:15px;font-weight:700">No looks pinned yet</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Tap the heart on any product to save it here</div></div>
+</div>
+
+<script>
+const TREATMENT = 'street';
+const DAYS = [
+  {key:'tue',name:'Tue',date:'Apr 1',high:48,low:39,icon:'🌧️',desc:'Cool, breezy, showers',wind:19,precip:55,loc:'Michigan Avenue'},
+  {key:'wed',name:'Wed',date:'Apr 2',high:41,low:39,icon:'🌧️',desc:'Cold rain, raw',wind:15,precip:72,loc:'Under the L Tracks'},
+  {key:'thu',name:'Thu',date:'Apr 3',high:48,low:39,icon:'🌧️',desc:'Steady rain, calmer',wind:7,precip:80,loc:'Millennium Park'},
+  {key:'fri',name:'Fri',date:'Apr 4',high:55,low:45,icon:'🌤️',desc:'Warming, still damp',wind:6,precip:79,loc:'Chicago Riverwalk'},
+  {key:'sat',name:'Sat',date:'Apr 5',high:43,low:43,icon:'💨',desc:'Wind shift, blustery',wind:17,precip:62,loc:'Wicker Park'},
+  {key:'sun',name:'Sun',date:'Apr 6',high:52,low:39,icon:'⛅',desc:'Clearing, breezy',wind:16,precip:43,loc:'Lincoln Park'},
+  {key:'mon',name:'Mon',date:'Apr 7',high:55,low:46,icon:'🌥️',desc:'Mild, possible showers',wind:6,precip:66,loc:'State Street'}
+];
+const STYLES = [{id:'work',label:'Work',icon:'💼'},{id:'casual',label:'Casual',icon:'👟'},{id:'sport',label:'Sport',icon:'🏃'}];
+
+const PRODUCT_IMAGES = {
+  'fc1': 'https://m.media-amazon.com/images/I/51kpUTmacvL._AC_SX679_.jpg',
+  'fc2': 'https://m.media-amazon.com/images/I/61HXcaV7v1L._AC_SX679_.jpg',
+  'fc3': 'https://m.media-amazon.com/images/I/714yJB+cQtL._AC_SX679_.jpg',
+  'fc4': 'https://m.media-amazon.com/images/I/71YAiY0ETsL._AC_SY695_.jpg',
+  'fc5': 'https://m.media-amazon.com/images/I/71hMOaagwDL._AC_SY300_SX300_QL70_FMwebp_.jpg',
+  'fc6': 'https://m.media-amazon.com/images/I/81m-mFej-jL._SL1500_.jpg',
+  'fs1': 'https://m.media-amazon.com/images/I/71RnJfwBHoL._AC_SY879_.jpg',
+  'fs2': 'https://m.media-amazon.com/images/I/51cudPpiv+L._AC_SX679_.jpg',
+  'fs3': 'https://m.media-amazon.com/images/I/51mdm9csckL._AC_SX679_.jpg',
+  'fs4': 'https://m.media-amazon.com/images/I/613GGtjP8oL._AC_SY695_.jpg',
+  'fs5': 'https://m.media-amazon.com/images/I/71B0jFQYuzL._AC_SL1500_.jpg',
+  'fs6': 'https://m.media-amazon.com/images/I/5124zuY7MKL._SL1200_.jpg',
+  'fw1': 'https://m.media-amazon.com/images/I/71IH9rm-iiL._AC_SX679_.jpg',
+  'fw2': 'https://m.media-amazon.com/images/I/71+7y3BPPOL._AC_SX679_.jpg',
+  'fw3': 'https://m.media-amazon.com/images/I/519cpwzbRdL._AC_SY879_.jpg',
+  'fw4': 'https://m.media-amazon.com/images/I/61-Nc9tsMbL._AC_UL640_FMwebp_QL65_.jpg',
+  'fw5': 'https://m.media-amazon.com/images/I/4108kG4wBHL._AC_SX679_.jpg',
+  'fw6': 'https://m.media-amazon.com/images/I/61VBCSHUc1L._SL1500_.jpg',
+  'mc1': 'https://m.media-amazon.com/images/I/61yMBIX7DSL._AC_SY879_.jpg',
+  'mc2': 'https://m.media-amazon.com/images/I/71ZvgMknAXL._AC_SY879_.jpg',
+  'mc3': 'https://m.media-amazon.com/images/I/71nwiFQne1L._AC_SY879_.jpg',
+  'mc4': 'https://m.media-amazon.com/images/I/51HdYdDIOlL._AC_SY695_.jpg',
+  'mc5': 'https://m.media-amazon.com/images/I/71UOzCFVwXL._AC_SY879_.jpg',
+  'mc6': 'https://m.media-amazon.com/images/I/71xtYVTpGbL._SL1500_.jpg',
+  'ms1': 'https://m.media-amazon.com/images/I/61Hmtm-uRPL._AC_SY879_.jpg',
+  'ms2': 'https://m.media-amazon.com/images/I/71-q5IaqrLL._AC_SX679_.jpg',
+  'ms3': 'https://m.media-amazon.com/images/I/619hkDwQ+GL._AC_SY879_.jpg',
+  'ms4': 'https://m.media-amazon.com/images/I/61nq75nnVBL._AC_SX695_.jpg',
+  'ms5': 'https://m.media-amazon.com/images/I/61solmQSSlL._AC_SL1500_.jpg',
+  'ms6': 'https://m.media-amazon.com/images/I/6182sEzHXbL._AC_SL1500_.jpg',
+  'mw1': 'https://m.media-amazon.com/images/I/41oz1r1wjPL._AC_SX679_.jpg',
+  'mw2': 'https://m.media-amazon.com/images/I/812PWtN-f6L._AC_SX679_.jpg',
+  'mw3': 'https://m.media-amazon.com/images/I/51Ck0tDuBAL._AC_SX679_.jpg',
+  'mw4': 'https://m.media-amazon.com/images/I/51MR01udVML._AC_SY695_.jpg',
+  'mw5': 'https://m.media-amazon.com/images/I/41fzxA93rUL._SL1000_.jpg',
+  'mw6': 'https://m.media-amazon.com/images/I/71LtRzJcXAL._SL1500_.jpg',
+  'nc1': 'https://m.media-amazon.com/images/I/71YQawB8umL._AC_SY879_.jpg',
+  'nc2': 'https://m.media-amazon.com/images/I/71h++hw7XuL._AC_SY879_.jpg',
+  'nc3': 'https://m.media-amazon.com/images/I/61x5Cl6mpFL._AC_SY879_.jpg',
+  'nc4': 'https://m.media-amazon.com/images/I/61d-XumbpkL._AC_SY695_.jpg',
+  'nc5': 'https://m.media-amazon.com/images/I/71lQ1HWtCfL._AC_SY695_.jpg',
+  'nc6': 'https://m.media-amazon.com/images/I/51PbDLmcHLL._SX679_.jpg',
+  'ns1': 'https://m.media-amazon.com/images/I/51G+qEFIXXL._AC_SX679_.jpg',
+  'ns2': 'https://m.media-amazon.com/images/I/61oz-g0j+zL._AC_SY879_.jpg',
+  'ns3': 'https://m.media-amazon.com/images/I/81tT+YoduNL._AC_SY879_.jpg',
+  'ns4': 'https://m.media-amazon.com/images/I/61A-GL+VFWL._AC_SY695_.jpg',
+  'ns5': 'https://m.media-amazon.com/images/I/417fmeqXikL._AC_SL1500_.jpg',
+  'ns6': 'https://m.media-amazon.com/images/I/618fmXfClrL._SL1500_.jpg',
+  'nw1': 'https://m.media-amazon.com/images/I/51Wiz8XK+zL._AC_SY879_.jpg',
+  'nw2': 'https://m.media-amazon.com/images/I/71zjaGzPS5L._AC_SY879_.jpg',
+  'nw3': 'https://m.media-amazon.com/images/I/51ZiKZ0CpqL._AC_SY879_.jpg',
+  'nw4': 'https://m.media-amazon.com/images/I/71xT1VNItLL._AC_SX695_.jpg',
+  'nw5': 'https://m.media-amazon.com/images/I/51xvdke6U9L._AC_SX679_.jpg',
+  'nw6': 'https://m.media-amazon.com/images/I/61aVi7PV9VL._SX522_.jpg',
+  'sc1': 'https://m.media-amazon.com/images/I/71QcYndyuwL._AC_SX679_.jpg',
+  'sc2': 'https://m.media-amazon.com/images/I/61xfGja02wL._AC_SX679_.jpg',
+  'sc3': 'https://m.media-amazon.com/images/I/515gdUjnm8L._AC_SX679_.jpg',
+  'sc4': 'https://m.media-amazon.com/images/I/611OqKLCC7L._AC_SY695_.jpg',
+  'sc5': 'https://m.media-amazon.com/images/I/81d8QsDtlyL._AC_SX679_.jpg',
+  'sc6': 'https://m.media-amazon.com/images/I/61tYbQXEGEL._AC_SL1500_.jpg',
+  'ss1': 'https://m.media-amazon.com/images/I/71BJbMjZIvL._AC_SY879_.jpg',
+  'ss2': 'https://m.media-amazon.com/images/I/71rrw8q8SVL._AC_SX679_.jpg',
+  'ss3': 'https://m.media-amazon.com/images/I/61r6K-k1FOL._AC_SY879_.jpg',
+  'ss4': 'https://m.media-amazon.com/images/I/81fAszj8yfL._AC_SY695_.jpg',
+  'ss5': 'https://m.media-amazon.com/images/I/817MtEtXj3L._AC_SX679_.jpg',
+  'ss6': 'https://m.media-amazon.com/images/I/613xFoJlgBL._AC_SX679_.jpg',
+  'sw1': 'https://m.media-amazon.com/images/I/716BqltXffL._AC_SY879_.jpg',
+  'sw2': 'https://m.media-amazon.com/images/I/61yKt1Fne3L._AC_SY879_.jpg',
+  'sw3': 'https://m.media-amazon.com/images/I/51LYNKaYc1L._AC_SX679_.jpg',
+  'sw4': 'https://m.media-amazon.com/images/I/61PEWZ+qdhL._AC_SY695_.jpg',
+  'sw5': 'https://m.media-amazon.com/images/I/91VtF7KfIfL._AC_SY879_.jpg',
+  'sw6': 'https://m.media-amazon.com/images/I/71zURc7KMAL._SL1500_.jpg',
+  'tc1': 'https://m.media-amazon.com/images/I/611AyZ6d9-L._AC_SL1500_.jpg',
+  'tc2': 'https://m.media-amazon.com/images/I/51YvS86EpTL._AC_SX679_.jpg',
+  'tc3': 'https://m.media-amazon.com/images/I/41XnrxP0zmL._AC_SX679_.jpg',
+  'tc4': 'https://m.media-amazon.com/images/I/61sShJv0FWL._AC_SX695_.jpg',
+  'tc5': 'https://m.media-amazon.com/images/I/91qPFfsXXeL._AC_SY879_.jpg',
+  'tc6': 'https://m.media-amazon.com/images/I/61OR9Go2FAL._AC_SL1500_.jpg',
+  'thc1': 'https://m.media-amazon.com/images/I/612Sd-6xr-L._AC_SY879_.jpg',
+  'thc2': 'https://m.media-amazon.com/images/I/71KxxAOaysL._AC_SY879_.jpg',
+  'thc3': 'https://m.media-amazon.com/images/I/51El6eJjHWL._AC_SY879_.jpg',
+  'thc4': 'https://m.media-amazon.com/images/I/81h+hWeadwL._AC_SX695_.jpg',
+  'thc5': 'https://m.media-amazon.com/images/I/61ztmbr51sL._AC_SL1500_.jpg',
+  'thc6': 'https://m.media-amazon.com/images/I/8170KESOP4L._SL1500_.jpg',
+  'ths1': 'https://m.media-amazon.com/images/I/712GdNOMl7L._AC_SX679_.jpg',
+  'ths2': 'https://m.media-amazon.com/images/I/81w4vgKn9ZL._AC_SY879_.jpg',
+  'ths3': 'https://m.media-amazon.com/images/I/51q9uzCgU2L._AC_SY879_.jpg',
+  'ths4': 'https://m.media-amazon.com/images/I/51iM7OPQugL._AC_SX695_.jpg',
+  'ths5': 'https://m.media-amazon.com/images/I/81uggBiTXoL._AC_SX679_.jpg',
+  'ths6': 'https://m.media-amazon.com/images/I/81ZoiLyLMIL._AC_SL1500_.jpg',
+  'thw1': 'https://m.media-amazon.com/images/I/71BO5-DfTuL._AC_SY879_.jpg',
+  'thw2': 'https://m.media-amazon.com/images/I/71sPzm-AWfL._AC_SY879_.jpg',
+  'thw3': 'https://m.media-amazon.com/images/I/516PDVLLhKL._AC_SX679_.jpg',
+  'thw4': 'https://m.media-amazon.com/images/I/71FHFlJc1QL._AC_SY695_.jpg',
+  'thw5': 'https://m.media-amazon.com/images/I/51HCS8fq3fS._AC_SX679_.jpg',
+  'thw6': 'https://m.media-amazon.com/images/I/61p6PBGTPdL._SL1500_.jpg',
+  'ts1': 'https://m.media-amazon.com/images/I/61QC+ojbFlL._AC_SX679_.jpg',
+  'ts2': 'https://m.media-amazon.com/images/I/61FsdwOIqeL._AC_SX679_.jpg',
+  'ts3': 'https://m.media-amazon.com/images/I/616-BuWpM+L._AC_SX679_.jpg',
+  'ts4': 'https://m.media-amazon.com/images/I/81Qj7jo0DUL._AC_SX695_.jpg',
+  'ts5': 'https://m.media-amazon.com/images/I/81EAipHVdEL._AC_SX679_.jpg',
+  'ts6': 'https://m.media-amazon.com/images/I/71GbfA-P7EL._AC_SY879_.jpg',
+  'tw1': 'https://m.media-amazon.com/images/I/61SHnYHD6cL._AC_SX679_.jpg',
+  'tw2': 'https://m.media-amazon.com/images/I/61-U17Uv8NL._AC_SX679_.jpg',
+  'tw3': 'https://m.media-amazon.com/images/I/51W8bFjBOFL._AC_SX679_.jpg',
+  'tw4': 'https://m.media-amazon.com/images/I/61yTHM+ZFGL._AC_SY695_.jpg',
+  'tw5': 'https://m.media-amazon.com/images/I/716cWDmxH9L._AC_SX679_.jpg',
+  'tw6': 'https://m.media-amazon.com/images/I/81GLsWhqANL._SX679_.jpg',
+  'wc1': 'https://m.media-amazon.com/images/I/61vRVL+Xg4L._AC_SX679_.jpg',
+  'wc2': 'https://m.media-amazon.com/images/I/8124iEGqgiL._AC_SX679_.jpg',
+  'wc3': 'https://m.media-amazon.com/images/I/51pzUMk9DBL._AC_SX679_.jpg',
+  'wc4': 'https://m.media-amazon.com/images/I/81xL9A8tR0L._AC_SY695_.jpg',
+  'wc5': 'https://m.media-amazon.com/images/I/A1TO6Q1yraL._AC_SX679_.jpg',
+  'wc6': 'https://m.media-amazon.com/images/I/519VtPGwK+L._AC_SL1500_.jpg',
+  'ws1': 'https://m.media-amazon.com/images/I/6150W2V+pFL._AC_SY879_.jpg',
+  'ws2': 'https://m.media-amazon.com/images/I/91Pgh4EzpaL._AC_SX679_.jpg',
+  'ws3': 'https://m.media-amazon.com/images/I/61DV0o8XK1L._AC_SX679_.jpg',
+  'ws4': 'https://m.media-amazon.com/images/I/61WdYfNXIeL._AC_SX695_.jpg',
+  'ws5': 'https://m.media-amazon.com/images/I/91mi5TA8FCL._AC_SX679_.jpg',
+  'ws6': 'https://m.media-amazon.com/images/I/71rF-0jsK1L._AC_SL1500_.jpg',
+  'ww1': 'https://m.media-amazon.com/images/I/61ZYGXzOeiL._AC_SX679_.jpg',
+  'ww2': 'https://m.media-amazon.com/images/I/91bDW6BKYdL._AC_SY879_.jpg',
+  'ww3': 'https://m.media-amazon.com/images/I/61DRar-0utL._AC_SY879_.jpg',
+  'ww4': 'https://m.media-amazon.com/images/I/81goVYknPNL._AC_SX695_.jpg',
+  'ww5': 'https://m.media-amazon.com/images/I/61c5dgMHkbL._AC_SX679_.jpg',
+  'ww6': 'https://m.media-amazon.com/images/I/71snJGgfsmL._SX522_.jpg',
+};
+
+const AMAZON_URLS = {
+  'tw1': 'https://www.amazon.com/s?k=London+Fog+heritage+trench+coat+khaki',
+  'tw2': 'https://www.amazon.com/s?k=Banana+Republic+merino+wool+turtleneck+black',
+  'tw3': 'https://www.amazon.com/s?k=Dockers+signature+slim+chinos+navy',
+  'tw4': 'https://www.amazon.com/s?k=Thursday+Boot+Cavalier+Chelsea+brown',
+  'tw5': 'https://www.amazon.com/s?k=Repel+windproof+travel+umbrella',
+  'tw6': 'https://www.amazon.com/s?k=Burts+Bees+original+lip+balm+4+pack',
+  'tc1': 'https://www.amazon.com/s?k=Columbia+Watertight+II+rain+jacket+blue',
+  'tc2': 'https://www.amazon.com/s?k=Carhartt+midweight+hooded+sweatshirt+grey',
+  'tc3': 'https://www.amazon.com/s?k=Levis+511+slim+fit+jeans+dark+wash',
+  'tc4': 'https://www.amazon.com/s?k=Dr+Martens+2976+Chelsea+boot+black',
+  'tc5': 'https://www.amazon.com/s?k=Carhartt+knit+cuffed+beanie+dark+grey',
+  'tc6': 'https://www.amazon.com/s?k=Hydro+Flask+21oz+standard+mouth+black',
+  'ts1': 'https://www.amazon.com/s?k=Nike+Storm+FIT+Windrunner+jacket+black',
+  'ts2': 'https://www.amazon.com/s?k=Under+Armour+ColdGear+fitted+long+sleeve',
+  'ts3': 'https://www.amazon.com/s?k=Under+Armour+Storm+woven+pants+black',
+  'ts4': 'https://www.amazon.com/s?k=Nike+Pegasus+Trail+4+Gore+Tex',
+  'ts5': 'https://www.amazon.com/s?k=TrailHeads+reflective+running+gloves',
+  'ts6': 'https://www.amazon.com/s?k=Buff+original+multifunctional+headwear',
+  'ww1': 'https://www.amazon.com/s?k=Hugo+Boss+wool+blend+overcoat+charcoal',
+  'ww2': 'https://www.amazon.com/s?k=Goodthreads+merino+wool+crew+sweater+oatmeal',
+  'ww3': 'https://www.amazon.com/s?k=Theory+slim+fit+dress+pants+charcoal',
+  'ww4': 'https://www.amazon.com/s?k=Cole+Haan+OriginalGrand+wingtip+british+tan',
+  'ww5': 'https://www.amazon.com/s?k=Fulton+birdcage+clear+umbrella',
+  'ww6': 'https://www.amazon.com/s?k=Kiehls+ultimate+strength+hand+salve',
+  'wc1': 'https://www.amazon.com/s?k=North+Face+McMurdo+parka+black',
+  'wc2': 'https://www.amazon.com/s?k=Champion+reverse+weave+hoodie+grey',
+  'wc3': 'https://www.amazon.com/s?k=Carhartt+rugged+flex+relaxed+jeans',
+  'wc4': 'https://www.amazon.com/s?k=Sorel+Caribou+waterproof+boot',
+  'wc5': 'https://www.amazon.com/s?k=Smartwool+merino+250+beanie+charcoal',
+  'wc6': 'https://www.amazon.com/s?k=Yeti+Rambler+14oz+mug+black',
+  'ws1': 'https://www.amazon.com/s?k=Arcteryx+Beta+LT+jacket+black',
+  'ws2': 'https://www.amazon.com/s?k=Patagonia+Capilene+midweight+crew+black',
+  'ws3': 'https://www.amazon.com/s?k=Nike+Dri+FIT+Phenom+running+pants',
+  'ws4': 'https://www.amazon.com/s?k=On+Cloudventure+waterproof+black',
+  'ws5': 'https://www.amazon.com/s?k=Smartwool+PhD+run+crew+socks',
+  'ws6': 'https://www.amazon.com/s?k=HotHands+hand+warmers+10+pack',
+  'thw1': 'https://www.amazon.com/s?k=Stutterheim+Stockholm+raincoat+navy',
+  'thw2': 'https://www.amazon.com/s?k=Everlane+cashmere+crew+sweater+grey',
+  'thw3': 'https://www.amazon.com/s?k=Bonobos+stretch+washed+chinos+khaki',
+  'thw4': 'https://www.amazon.com/s?k=Blundstone+500+Chelsea+boot+brown',
+  'thw5': 'https://www.amazon.com/s?k=Senz+original+storm+umbrella+black',
+  'thw6': 'https://www.amazon.com/s?k=Aesop+resurrection+hand+balm',
+  'thc1': 'https://www.amazon.com/s?k=Barbour+Bedale+wax+jacket+olive',
+  'thc2': 'https://www.amazon.com/s?k=Patagonia+Better+Sweater+quarter+zip+grey',
+  'thc3': 'https://www.amazon.com/s?k=Levis+501+original+fit+jeans+stonewash',
+  'thc4': 'https://www.amazon.com/s?k=Blundstone+510+Chelsea+boot+black',
+  'thc5': 'https://www.amazon.com/s?k=Fjallraven+Kanken+backpack+graphite',
+  'thc6': 'https://www.amazon.com/s?k=Burts+Bees+lip+balm+pomegranate',
+  'ths1': 'https://www.amazon.com/s?k=Patagonia+Torrentshell+3L+jacket+black',
+  'ths2': 'https://www.amazon.com/s?k=Lululemon+Metal+Vent+Tech+long+sleeve',
+  'ths3': 'https://www.amazon.com/s?k=Vuori+Ponto+performance+jogger+charcoal',
+  'ths4': 'https://www.amazon.com/s?k=Hoka+Speedgoat+5+GTX+black',
+  'ths5': 'https://www.amazon.com/s?k=Goodr+running+sunglasses+black',
+  'ths6': 'https://www.amazon.com/s?k=Nuun+sport+hydration+tablets+citrus',
+  'fw1': 'https://www.amazon.com/s?k=AllSaints+Bodell+wool+coat+black',
+  'fw2': 'https://www.amazon.com/s?k=COS+relaxed+fit+merino+polo+navy',
+  'fw3': 'https://www.amazon.com/s?k=Bonobos+weekday+warrior+pants+slate',
+  'fw4': 'https://www.amazon.com/s?k=Common+Projects+original+Achilles+low+white',
+  'fw5': 'https://www.amazon.com/s?k=Ray+Ban+new+wayfarer+matte+black',
+  'fw6': 'https://www.amazon.com/s?k=Le+Labo+Santal+33+travel+spray',
+  'fc1': 'https://www.amazon.com/s?k=Carhartt+WIP+Michigan+coat+black',
+  'fc2': 'https://www.amazon.com/s?k=Reigning+Champ+midweight+terry+crew+grey',
+  'fc3': 'https://www.amazon.com/s?k=Levis+502+taper+fit+jeans+dark+wash',
+  'fc4': 'https://www.amazon.com/s?k=New+Balance+574+sneakers+grey+navy',
+  'fc5': 'https://www.amazon.com/s?k=Herschel+Heritage+backpack+black',
+  'fc6': 'https://www.amazon.com/s?k=Jack+Black+intense+therapy+lip+balm+SPF',
+  'fs1': 'https://www.amazon.com/s?k=Vuori+outdoor+trainer+shell+black',
+  'fs2': 'https://www.amazon.com/s?k=Nike+Dri+FIT+Rise+365+short+sleeve',
+  'fs3': 'https://www.amazon.com/s?k=Vuori+Sunday+performance+jogger+black',
+  'fs4': 'https://www.amazon.com/s?k=On+Cloud+5+running+shoe+black',
+  'fs5': 'https://www.amazon.com/s?k=Hydro+Flask+32oz+wide+mouth+stone',
+  'fs6': 'https://www.amazon.com/s?k=Body+Glide+original+anti+chafe+balm',
+  'sw1': 'https://www.amazon.com/s?k=Ralph+Lauren+wool+blend+topcoat+camel',
+  'sw2': 'https://www.amazon.com/s?k=J+Crew+cashmere+v+neck+sweater+burgundy',
+  'sw3': 'https://www.amazon.com/s?k=Nordstrom+slim+fit+wool+trousers+charcoal',
+  'sw4': 'https://www.amazon.com/s?k=Allen+Edmonds+Park+Avenue+cap+toe+brown',
+  'sw5': 'https://www.amazon.com/s?k=Burberry+classic+cashmere+scarf',
+  'sw6': 'https://www.amazon.com/s?k=Kiehls+Facial+Fuel+moisturizer',
+  'sc1': 'https://www.amazon.com/s?k=Patagonia+Nano+Puff+jacket+black',
+  'sc2': 'https://www.amazon.com/s?k=Faherty+Legend+sweater+crew+grey',
+  'sc3': 'https://www.amazon.com/s?k=Carhartt+rugged+flex+canvas+pants+khaki',
+  'sc4': 'https://www.amazon.com/s?k=Red+Wing+Iron+Ranger+8111+amber',
+  'sc5': 'https://www.amazon.com/s?k=North+Face+Etip+recycled+gloves+black',
+  'sc6': 'https://www.amazon.com/s?k=Yeti+Rambler+20oz+tumbler+navy',
+  'ss1': 'https://www.amazon.com/s?k=Arcteryx+Atom+LT+hoody+black',
+  'ss2': 'https://www.amazon.com/s?k=Nike+Therma+FIT+Element+half+zip',
+  'ss3': 'https://www.amazon.com/s?k=Nike+Dri+FIT+Phenom+woven+pants+black',
+  'ss4': 'https://www.amazon.com/s?k=Brooks+Ghost+15+GTX+black',
+  'ss5': 'https://www.amazon.com/s?k=Smartwool+merino+250+gloves+black',
+  'ss6': 'https://www.amazon.com/s?k=Mission+cooling+neck+gaiter+black',
+  'nw1': 'https://www.amazon.com/s?k=Club+Monaco+relaxed+trench+coat+stone',
+  'nw2': 'https://www.amazon.com/s?k=COS+fine+knit+merino+roll+neck+ivory',
+  'nw3': 'https://www.amazon.com/s?k=Theory+slim+fit+suit+trouser+navy',
+  'nw4': 'https://www.amazon.com/s?k=Cole+Haan+GrandPro+Rally+sneaker+white',
+  'nw5': 'https://www.amazon.com/s?k=Persol+714+folding+sunglasses+havana',
+  'nw6': 'https://www.amazon.com/s?k=Malin+Goetz+lip+moisturizer+SPF',
+  'nc1': 'https://www.amazon.com/s?k=APC+washed+denim+jacket+indigo',
+  'nc2': 'https://www.amazon.com/s?k=Norse+Projects+Johannes+standard+tee+white',
+  'nc3': 'https://www.amazon.com/s?k=Stan+Ray+slim+4+pocket+fatigue+pant+olive',
+  'nc4': 'https://www.amazon.com/s?k=Adidas+Samba+OG+white+black',
+  'nc5': 'https://www.amazon.com/s?k=Baggu+standard+reusable+tote+black',
+  'nc6': 'https://www.amazon.com/s?k=Supergoop+Unseen+Sunscreen+SPF+40',
+  'ns1': 'https://www.amazon.com/s?k=Cotopaxi+Cielo+rain+jacket',
+  'ns2': 'https://www.amazon.com/s?k=Tracksmith+Session+tee',
+  'ns3': 'https://www.amazon.com/s?k=Lululemon+Pace+Breaker+short+7+inch+black',
+  'ns4': 'https://www.amazon.com/s?k=New+Balance+Fresh+Foam+1080v13+black',
+  'ns5': 'https://www.amazon.com/s?k=Shokz+OpenRun+Pro+bone+conduction+headphones',
+  'ns6': 'https://www.amazon.com/s?k=Supergoop+Play+Everyday+SPF+50',
+  'mw1': 'https://www.amazon.com/s?k=Reiss+Principle+wool+overcoat+oatmeal',
+  'mw2': 'https://www.amazon.com/s?k=Sunspel+Riviera+polo+navy',
+  'mw3': 'https://www.amazon.com/s?k=Incotex+slim+fit+stretch+cotton+chinos+olive',
+  'mw4': 'https://www.amazon.com/s?k=Grenson+Archie+brogues+tan',
+  'mw5': 'https://www.amazon.com/s?k=Tom+Ford+Ombre+Leather+travel+spray',
+  'mw6': 'https://www.amazon.com/s?k=Aesop+Resurrection+hand+wash',
+  'mc1': 'https://www.amazon.com/s?k=Polo+Ralph+Lauren+Bi+Swing+windbreaker+navy',
+  'mc2': 'https://www.amazon.com/s?k=Sunspel+classic+cotton+t+shirt+white',
+  'mc3': 'https://www.amazon.com/s?k=APC+Petit+New+Standard+jeans+indigo',
+  'mc4': 'https://www.amazon.com/s?k=Common+Projects+BBall+Low+white',
+  'mc5': 'https://www.amazon.com/s?k=Mismo+MS+Shopper+tote+navy',
+  'mc6': 'https://www.amazon.com/s?k=Maison+Margiela+REPLICA+Jazz+Club',
+  'ms1': 'https://www.amazon.com/s?k=Satisfy+Running+Justice+Clima+jacket+black',
+  'ms2': 'https://www.amazon.com/s?k=Lululemon+Metal+Vent+Tech+2.0+tee+black',
+  'ms3': 'https://www.amazon.com/s?k=Lululemon+Surge+jogger+obsidian',
+  'ms4': 'https://www.amazon.com/s?k=Nike+Vomero+17+black+white',
+  'ms5': 'https://www.amazon.com/s?k=Apple+AirPods+Pro+2',
+  'ms6': 'https://www.amazon.com/s?k=Liquid+IV+Hydration+Multiplier+16+pack',
+};
+
+const OUTFITS = {
+  'tue-work':{desc:"Michigan Ave will be a wind tunnel today. That lakefront rain hits sideways, so a structured trench that handles gusts is essential. Skip suede shoes unless you want to explain water stains in your 9am meeting.",items:[
+    {id:'tw1',name:'Heritage Trench Coat',brand:'LONDON FOG',price:'$89',rating:'4.4',reviews:'3.2K',cat:'Outerwear',emoji:'🧥'},
+    {id:'tw2',name:'Merino Wool Turtleneck',brand:'BANANA REPUBLIC',price:'$69',rating:'4.5',reviews:'5.1K',cat:'Top',emoji:'👕'},
+    {id:'tw3',name:'Signature Slim Chinos',brand:'DOCKERS',price:'$40',rating:'4.2',reviews:'8.7K',cat:'Bottom',emoji:'👖'},
+    {id:'tw4',name:'Cavalier Chelsea Boot',brand:'THURSDAY BOOT',price:'$149',rating:'4.6',reviews:'2.1K',cat:'Shoes',emoji:'👞'},
+    {id:'tw5',name:'Windproof Travel Umbrella',brand:'REPEL',price:'$24',rating:'4.6',reviews:'64K',cat:'Accessory',emoji:'☂️'},
+    {id:'tw6',name:'Original Lip Balm 4-Pack',brand:"BURT'S BEES",price:'$10',rating:'4.8',reviews:'120K',cat:'Essential',emoji:'💄'}]},
+  'tue-casual':{desc:"The Loop is getting drenched so waterproof layers are non-negotiable. A good rain jacket over a hoodie handles the 45° chill, and anyone walking to the L knows you need boots that don't become sponges.",items:[
+    {id:'tc1',name:'Watertight II Rain Jacket',brand:'COLUMBIA',price:'$50',rating:'4.4',reviews:'13K',cat:'Outerwear',emoji:'🧥'},
+    {id:'tc2',name:'Midweight Hooded Sweatshirt',brand:'CARHARTT',price:'$45',rating:'4.7',reviews:'34K',cat:'Top',emoji:'👕'},
+    {id:'tc3',name:'511 Slim Fit Jeans',brand:"LEVI'S",price:'$60',rating:'4.4',reviews:'15K',cat:'Bottom',emoji:'👖'},
+    {id:'tc4',name:'2976 Chelsea Boot',brand:'DR. MARTENS',price:'$170',rating:'4.5',reviews:'8K',cat:'Shoes',emoji:'👞'},
+    {id:'tc5',name:'Knit Cuffed Beanie',brand:'CARHARTT',price:'$17',rating:'4.8',reviews:'46K',cat:'Accessory',emoji:'🧢'},
+    {id:'tc6',name:'21oz Standard Mouth',brand:'HYDRO FLASK',price:'$35',rating:'4.7',reviews:'22K',cat:'Essential',emoji:'🫗'}]},
+  'tue-sport':{desc:"Running the lakefront in sideways rain is a Chicago rite of passage. Wind-blocking layers that breathe and shoes with grip for wet pavement. The 22mph gusts off Lake Michigan will test everything.",items:[
+    {id:'ts1',name:'Storm-FIT Windrunner',brand:'NIKE',price:'$68',rating:'4.5',reviews:'5.4K',cat:'Outerwear',emoji:'🧥'},
+    {id:'ts2',name:'ColdGear Fitted Long Sleeve',brand:'UNDER ARMOUR',price:'$35',rating:'4.4',reviews:'7.8K',cat:'Top',emoji:'👕'},
+    {id:'ts3',name:'Storm Woven Pants',brand:'UNDER ARMOUR',price:'$55',rating:'4.3',reviews:'3.1K',cat:'Bottom',emoji:'👖'},
+    {id:'ts4',name:'Pegasus Trail 4 Gore-Tex',brand:'NIKE',price:'$140',rating:'4.5',reviews:'1.8K',cat:'Shoes',emoji:'👟'},
+    {id:'ts5',name:'Reflective Running Gloves',brand:'TRAILHEADS',price:'$19',rating:'4.4',reviews:'2.3K',cat:'Accessory',emoji:'🧤'},
+    {id:'ts6',name:'Original Multifunctional Headwear',brand:'BUFF',price:'$20',rating:'4.7',reviews:'8K',cat:'Essential',emoji:'🎭'}]},
+  'wed-work':{desc:"Coldest day of the week and the L tracks won't shelter you from all of it. A substantial wool overcoat earns its place today. The neon glow from the bars looks romantic but this weather is anything but.",items:[
+    {id:'ww1',name:'Wool-Blend Overcoat',brand:'HUGO BOSS',price:'$395',rating:'4.5',reviews:'1.2K',cat:'Outerwear',emoji:'🧥'},
+    {id:'ww2',name:'Merino Wool Crew Sweater',brand:'GOODTHREADS',price:'$40',rating:'4.3',reviews:'9K',cat:'Top',emoji:'👕'},
+    {id:'ww3',name:'Slim Fit Dress Pants',brand:'THEORY',price:'$195',rating:'4.4',reviews:'2K',cat:'Bottom',emoji:'👖'},
+    {id:'ww4',name:'ØriginalGrand Wingtip',brand:'COLE HAAN',price:'$160',rating:'4.4',reviews:'7K',cat:'Shoes',emoji:'👞'},
+    {id:'ww5',name:'Birdcage Clear Umbrella',brand:'FULTON',price:'$32',rating:'4.6',reviews:'3K',cat:'Accessory',emoji:'☂️'},
+    {id:'ww6',name:'Ultimate Strength Hand Salve',brand:"KIEHL'S",price:'$16',rating:'4.6',reviews:'5K',cat:'Essential',emoji:'🧴'}]},
+  'wed-casual':{desc:"Under the L tracks with a parka is peak Chicago winter energy. This isn't a fashion day, it's a survival day. Heavy coat, waterproof boots, and something hot in your hand. Style points for showing up at all.",items:[
+    {id:'wc1',name:'McMurdo Parka',brand:'THE NORTH FACE',price:'$300',rating:'4.6',reviews:'4K',cat:'Outerwear',emoji:'🧥'},
+    {id:'wc2',name:'Reverse Weave Hoodie',brand:'CHAMPION',price:'$55',rating:'4.6',reviews:'18K',cat:'Top',emoji:'👕'},
+    {id:'wc3',name:'Rugged Flex Relaxed Jeans',brand:'CARHARTT',price:'$50',rating:'4.5',reviews:'11K',cat:'Bottom',emoji:'👖'},
+    {id:'wc4',name:'Caribou Waterproof Boot',brand:'SOREL',price:'$175',rating:'4.6',reviews:'6K',cat:'Shoes',emoji:'🥾'},
+    {id:'wc5',name:'Merino 250 Beanie',brand:'SMARTWOOL',price:'$32',rating:'4.6',reviews:'3K',cat:'Accessory',emoji:'🧢'},
+    {id:'wc6',name:'Rambler 14oz Mug',brand:'YETI',price:'$28',rating:'4.8',reviews:'15K',cat:'Essential',emoji:'☕'}]},
+  'wed-sport':{desc:"Running in 41° rain under the L tracks at dawn. You're either dedicated or slightly unhinged. Either way, full waterproof coverage, merino base layer, and trail shoes that won't hydroplane on the wet steel grates.",items:[
+    {id:'ws1',name:'Beta LT Jacket',brand:"ARC'TERYX",price:'$350',rating:'4.7',reviews:'2K',cat:'Outerwear',emoji:'🧥'},
+    {id:'ws2',name:'Capilene Midweight Crew',brand:'PATAGONIA',price:'$59',rating:'4.7',reviews:'4K',cat:'Top',emoji:'👕'},
+    {id:'ws3',name:'Dri-FIT Phenom Running Pants',brand:'NIKE',price:'$70',rating:'4.5',reviews:'3K',cat:'Bottom',emoji:'👖'},
+    {id:'ws4',name:'Cloudventure Waterproof',brand:'ON',price:'$170',rating:'4.5',reviews:'2K',cat:'Shoes',emoji:'👟'},
+    {id:'ws5',name:'PhD Run Crew Socks',brand:'SMARTWOOL',price:'$22',rating:'4.7',reviews:'5K',cat:'Accessory',emoji:'🧦'},
+    {id:'ws6',name:'Hand Warmers 10-Pack',brand:'HOTHANDS',price:'$8',rating:'4.8',reviews:'45K',cat:'Essential',emoji:'🔥'}]},
+  'thu-work':{desc:"Steady rain but the wind died down — manageable if you have the right coat. Millennium Park will be moody and beautiful. A navy raincoat and Chelsea boots are all you need to own this day.",items:[
+    {id:'thw1',name:'Stockholm Raincoat',brand:'STUTTERHEIM',price:'$295',rating:'4.5',reviews:'1K',cat:'Outerwear',emoji:'🧥'},
+    {id:'thw2',name:'Cashmere Crew Sweater',brand:'EVERLANE',price:'$130',rating:'4.4',reviews:'3K',cat:'Top',emoji:'👕'},
+    {id:'thw3',name:'Stretch Washed Chinos',brand:'BONOBOS',price:'$99',rating:'4.5',reviews:'4K',cat:'Bottom',emoji:'👖'},
+    {id:'thw4',name:'500 Chelsea Boot',brand:'BLUNDSTONE',price:'$220',rating:'4.7',reviews:'12K',cat:'Shoes',emoji:'👞'},
+    {id:'thw5',name:'Original Storm Umbrella',brand:'SENZ',price:'$65',rating:'4.5',reviews:'2K',cat:'Accessory',emoji:'☂️'},
+    {id:'thw6',name:'Aromatique Hand Balm',brand:'AESOP',price:'$37',rating:'4.7',reviews:'4K',cat:'Essential',emoji:'🧴'}]},
+  'thu-casual':{desc:"The Bean in the rain is one of Chicago's most underrated sights. Wax jackets and Chelsea boots were made for days like this — serious rain protection with heritage style. You'll look like you chose to be here.",items:[
+    {id:'thc1',name:'Bedale Wax Jacket',brand:'BARBOUR',price:'$430',rating:'4.6',reviews:'3K',cat:'Outerwear',emoji:'🧥'},
+    {id:'thc2',name:'Better Sweater Quarter-Zip',brand:'PATAGONIA',price:'$119',rating:'4.7',reviews:'9K',cat:'Top',emoji:'👕'},
+    {id:'thc3',name:'501 Original Fit Jeans',brand:"LEVI'S",price:'$60',rating:'4.4',reviews:'20K',cat:'Bottom',emoji:'👖'},
+    {id:'thc4',name:'510 Chelsea Boot',brand:'BLUNDSTONE',price:'$200',rating:'4.7',reviews:'10K',cat:'Shoes',emoji:'👞'},
+    {id:'thc5',name:'Kånken Backpack',brand:'FJÄLLRÄVEN',price:'$80',rating:'4.7',reviews:'15K',cat:'Accessory',emoji:'🎒'},
+    {id:'thc6',name:'Moisturizing Lip Balm',brand:"BURT'S BEES",price:'$4',rating:'4.8',reviews:'80K',cat:'Essential',emoji:'💄'}]},
+  'thu-sport':{desc:"Steady rain at The Bean. Post-run in Millennium Park with the skyline reflecting in that giant silver sculpture. Performance joggers and a waterproof shell, running sunglasses pushed up for when the sun doesn't come.",items:[
+    {id:'ths1',name:'Torrentshell 3L Jacket',brand:'PATAGONIA',price:'$149',rating:'4.7',reviews:'5K',cat:'Outerwear',emoji:'🧥'},
+    {id:'ths2',name:'Metal Vent Tech Long Sleeve',brand:'LULULEMON',price:'$88',rating:'4.6',reviews:'2K',cat:'Top',emoji:'👕'},
+    {id:'ths3',name:'Ponto Performance Jogger',brand:'VUORI',price:'$90',rating:'4.7',reviews:'4K',cat:'Bottom',emoji:'👖'},
+    {id:'ths4',name:'Speedgoat 5 GTX',brand:'HOKA',price:'$175',rating:'4.6',reviews:'3K',cat:'Shoes',emoji:'👟'},
+    {id:'ths5',name:'Rain or Shine Sunglasses',brand:'GOODR',price:'$25',rating:'4.5',reviews:'10K',cat:'Accessory',emoji:'🕶️'},
+    {id:'ths6',name:'Sport Hydration Tablets',brand:'NUUN',price:'$7',rating:'4.6',reviews:'20K',cat:'Essential',emoji:'💧'}]},
+  'fri-work':{desc:"Finally a day where Michigan Ave isn't trying to fight you. 55° and the Riverwalk cafes are opening. Drop the heavy layers — a structured coat worn open with a polo underneath says you know the warmth is coming.",items:[
+    {id:'fw1',name:'Bodell Wool Coat',brand:'ALLSAINTS',price:'$449',rating:'4.5',reviews:'800',cat:'Outerwear',emoji:'🧥'},
+    {id:'fw2',name:'Relaxed-Fit Merino Polo',brand:'COS',price:'$89',rating:'4.4',reviews:'1.5K',cat:'Top',emoji:'👕'},
+    {id:'fw3',name:'Weekday Warrior Pants',brand:'BONOBOS',price:'$99',rating:'4.4',reviews:'3K',cat:'Bottom',emoji:'👖'},
+    {id:'fw4',name:'Original Achilles Low',brand:'COMMON PROJECTS',price:'$410',rating:'4.6',reviews:'2K',cat:'Shoes',emoji:'👟'},
+    {id:'fw5',name:'New Wayfarer Sunglasses',brand:'RAY-BAN',price:'$161',rating:'4.7',reviews:'18K',cat:'Accessory',emoji:'🕶️'},
+    {id:'fw6',name:'Santal 33 Travel Spray',brand:'LE LABO',price:'$97',rating:'4.6',reviews:'5K',cat:'Essential',emoji:'✨'}]},
+  'fri-casual':{desc:"This is the day Chicagoans have been waiting for. After months of layering, a shirt jacket and jeans is all you need. Lincoln Park will be buzzing. The Riverwalk cafes are open. Patio season is officially here.",items:[
+    {id:'fc1',name:'Michigan Coat',brand:'CARHARTT WIP',price:'$228',rating:'4.5',reviews:'2K',cat:'Outerwear',emoji:'🧥'},
+    {id:'fc2',name:'Midweight Terry Crew',brand:'REIGNING CHAMP',price:'$110',rating:'4.6',reviews:'3K',cat:'Top',emoji:'👕'},
+    {id:'fc3',name:'502 Taper Fit Jeans',brand:"LEVI'S",price:'$60',rating:'4.3',reviews:'12K',cat:'Bottom',emoji:'👖'},
+    {id:'fc4',name:'574 Classic Sneakers',brand:'NEW BALANCE',price:'$90',rating:'4.6',reviews:'15K',cat:'Shoes',emoji:'👟'},
+    {id:'fc5',name:'Heritage Backpack',brand:'HERSCHEL',price:'$65',rating:'4.7',reviews:'8K',cat:'Accessory',emoji:'🎒'},
+    {id:'fc6',name:'Intense Therapy Lip Balm SPF 25',brand:'JACK BLACK',price:'$10',rating:'4.6',reviews:'7K',cat:'Essential',emoji:'💄'}]},
+  'fri-sport':{desc:"Perfect running weather along the Riverwalk. 55° with light wind is chef's kiss conditions. Shorts are back. Sunscreen is required — the UV reflects hard off the lake and the river. Best run of the week.",items:[
+    {id:'fs1',name:'Outdoor Trainer Shell',brand:'VUORI',price:'$138',rating:'4.5',reviews:'2K',cat:'Outerwear',emoji:'🧥'},
+    {id:'fs2',name:'Rise 365 Short Sleeve',brand:'NIKE',price:'$45',rating:'4.5',reviews:'4K',cat:'Top',emoji:'👕'},
+    {id:'fs3',name:'Sunday Performance Jogger',brand:'VUORI',price:'$84',rating:'4.7',reviews:'6K',cat:'Bottom',emoji:'👖'},
+    {id:'fs4',name:'Cloud 5 Running Shoe',brand:'ON',price:'$150',rating:'4.5',reviews:'8K',cat:'Shoes',emoji:'👟'},
+    {id:'fs5',name:'32oz Wide Mouth Bottle',brand:'HYDRO FLASK',price:'$45',rating:'4.7',reviews:'22K',cat:'Accessory',emoji:'🫗'},
+    {id:'fs6',name:'Original Anti-Chafe Balm',brand:'BODY GLIDE',price:'$10',rating:'4.7',reviews:'30K',cat:'Essential',emoji:'🧴'}]},
+  'sat-work':{desc:"The cold front means business. Sub-40° with 28mph wind through Wicker Park requires serious insulation. A camel topcoat over cashmere, proper shoes, and a scarf that actually does its job. This is not optional layering.",items:[
+    {id:'sw1',name:'Wool-Blend Topcoat',brand:'RALPH LAUREN',price:'$395',rating:'4.5',reviews:'1.5K',cat:'Outerwear',emoji:'🧥'},
+    {id:'sw2',name:'Cashmere V-Neck Sweater',brand:'J.CREW',price:'$128',rating:'4.4',reviews:'3K',cat:'Top',emoji:'👕'},
+    {id:'sw3',name:'Slim Fit Wool Trousers',brand:'NORDSTROM',price:'$90',rating:'4.3',reviews:'2K',cat:'Bottom',emoji:'👖'},
+    {id:'sw4',name:'Park Avenue Cap-Toe',brand:'ALLEN EDMONDS',price:'$395',rating:'4.5',reviews:'4K',cat:'Shoes',emoji:'👞'},
+    {id:'sw5',name:'Classic Cashmere Scarf',brand:'BURBERRY',price:'$530',rating:'4.7',reviews:'2K',cat:'Accessory',emoji:'🧣'},
+    {id:'sw6',name:'Facial Fuel Moisturizer',brand:"KIEHL'S",price:'$38',rating:'4.5',reviews:'6K',cat:'Essential',emoji:'🧴'}]},
+  'sat-casual':{desc:"Wicker Park on a blustery Saturday. Puffer jackets, heritage boots, and the kind of layering that says you've been through worse. Grab a coffee from the shop on the corner and lean into the cold.",items:[
+    {id:'sc1',name:'Nano Puff Jacket',brand:'PATAGONIA',price:'$200',rating:'4.8',reviews:'6K',cat:'Outerwear',emoji:'🧥'},
+    {id:'sc2',name:'Legend Sweater Crew',brand:'FAHERTY',price:'$98',rating:'4.6',reviews:'3K',cat:'Top',emoji:'👕'},
+    {id:'sc3',name:'Rugged Flex Canvas Pants',brand:'CARHARTT',price:'$50',rating:'4.5',reviews:'5K',cat:'Bottom',emoji:'👖'},
+    {id:'sc4',name:'Iron Ranger 8111',brand:'RED WING',price:'$350',rating:'4.7',reviews:'5K',cat:'Shoes',emoji:'🥾'},
+    {id:'sc5',name:'Etip Recycled Gloves',brand:'THE NORTH FACE',price:'$45',rating:'4.3',reviews:'3K',cat:'Accessory',emoji:'🧤'},
+    {id:'sc6',name:'Rambler 20oz Tumbler',brand:'YETI',price:'$35',rating:'4.8',reviews:'25K',cat:'Essential',emoji:'☕'}]},
+  'sat-sport':{desc:"Outdoor workout in 43° with 17mph wind is aggressive but doable. Full tights, insulated top, windbreaker, and gloves are minimum. Cover your face if you're running north into the wind off the lake.",items:[
+    {id:'ss1',name:'Atom LT Hoody',brand:"ARC'TERYX",price:'$240',rating:'4.8',reviews:'3K',cat:'Outerwear',emoji:'🧥'},
+    {id:'ss2',name:'Therma-FIT Element Half-Zip',brand:'NIKE',price:'$70',rating:'4.5',reviews:'4K',cat:'Top',emoji:'👕'},
+    {id:'ss3',name:'Dri-FIT Phenom Woven Pants',brand:'NIKE',price:'$70',rating:'4.5',reviews:'3K',cat:'Bottom',emoji:'👖'},
+    {id:'ss4',name:'Ghost 15 GTX',brand:'BROOKS',price:'$160',rating:'4.6',reviews:'2K',cat:'Shoes',emoji:'👟'},
+    {id:'ss5',name:'Merino 250 Gloves',brand:'SMARTWOOL',price:'$38',rating:'4.5',reviews:'2K',cat:'Accessory',emoji:'🧤'},
+    {id:'ss6',name:'Cooling Neck Gaiter',brand:'MISSION',price:'$16',rating:'4.4',reviews:'12K',cat:'Essential',emoji:'🎭'}]},
+  'sun-work':{desc:"The sun is finally breaking through over Lincoln Park. For the first time this week, you can wear a trench unbuttoned and sunglasses on your face instead of pushed up on your head. The brownstones look gorgeous in this light.",items:[
+    {id:'nw1',name:'Relaxed Trench Coat',brand:'CLUB MONACO',price:'$299',rating:'4.4',reviews:'1K',cat:'Outerwear',emoji:'🧥'},
+    {id:'nw2',name:'Fine-Knit Roll-Neck',brand:'COS',price:'$79',rating:'4.5',reviews:'2K',cat:'Top',emoji:'👕'},
+    {id:'nw3',name:'Slim-Fit Suit Trouser',brand:'THEORY',price:'$225',rating:'4.4',reviews:'1.5K',cat:'Bottom',emoji:'👖'},
+    {id:'nw4',name:'GrandPro Rally Sneaker',brand:'COLE HAAN',price:'$120',rating:'4.5',reviews:'3K',cat:'Shoes',emoji:'👟'},
+    {id:'nw5',name:'714 Folding Sunglasses',brand:'PERSOL',price:'$300',rating:'4.6',reviews:'2K',cat:'Accessory',emoji:'🕶️'},
+    {id:'nw6',name:'Lip Moisturizer SPF 30',brand:'MALIN+GOETZ',price:'$16',rating:'4.5',reviews:'1K',cat:'Essential',emoji:'💄'}]},
+  'sun-casual':{desc:"Lincoln Park is alive. Spring flowers in the garden gates, a golden retriever in every yard, and the first real dappled sunlight of the week. Denim jacket, olive pants, white sneakers — you're in a movie and you know it.",items:[
+    {id:'nc1',name:'Washed Denim Jacket',brand:'A.P.C.',price:'$375',rating:'4.5',reviews:'1K',cat:'Outerwear',emoji:'🧥'},
+    {id:'nc2',name:'Johannes Standard Tee',brand:'NORSE PROJECTS',price:'$60',rating:'4.5',reviews:'1K',cat:'Top',emoji:'👕'},
+    {id:'nc3',name:'Slim 4-Pocket Fatigue Pant',brand:'STAN RAY',price:'$78',rating:'4.5',reviews:'2K',cat:'Bottom',emoji:'👖'},
+    {id:'nc4',name:'Samba OG',brand:'ADIDAS',price:'$100',rating:'4.7',reviews:'12K',cat:'Shoes',emoji:'👟'},
+    {id:'nc5',name:'Standard Reusable Tote',brand:'BAGGU',price:'$14',rating:'4.7',reviews:'9K',cat:'Accessory',emoji:'👜'},
+    {id:'nc6',name:'Unseen Sunscreen SPF 40',brand:'SUPERGOOP',price:'$38',rating:'4.6',reviews:'25K',cat:'Essential',emoji:'🧴'}]},
+  'sun-sport':{desc:"Best run of the week. Lincoln Park path, spring green everywhere, lake visible in the distance. Shorts weather if you're moving. Bone conduction headphones, sunscreen, and enjoy actually wanting to be outside.",items:[
+    {id:'ns1',name:'Cielo Rain Jacket',brand:'COTOPAXI',price:'$120',rating:'4.6',reviews:'2K',cat:'Outerwear',emoji:'🧥'},
+    {id:'ns2',name:'Session Tee',brand:'TRACKSMITH',price:'$58',rating:'4.5',reviews:'1K',cat:'Top',emoji:'👕'},
+    {id:'ns3',name:'Pace Breaker Short 7"',brand:'LULULEMON',price:'$68',rating:'4.6',reviews:'4K',cat:'Bottom',emoji:'🩳'},
+    {id:'ns4',name:'Fresh Foam X 1080v13',brand:'NEW BALANCE',price:'$165',rating:'4.6',reviews:'3K',cat:'Shoes',emoji:'👟'},
+    {id:'ns5',name:'OpenRun Pro Headphones',brand:'SHOKZ',price:'$180',rating:'4.5',reviews:'8K',cat:'Accessory',emoji:'🎧'},
+    {id:'ns6',name:'Play Everyday SPF 50',brand:'SUPERGOOP',price:'$24',rating:'4.5',reviews:'7K',cat:'Essential',emoji:'🧴'}]},
+  'mon-work':{desc:"Best day of the week and the best-dressed day to match. State Street with the Chicago Theatre marquee glowing behind you. An oatmeal overcoat, navy polo, olive chinos, and tan brogues. This is the cover shot.",items:[
+    {id:'mw1',name:'Principle Wool Overcoat',brand:'REISS',price:'$470',rating:'4.5',reviews:'600',cat:'Outerwear',emoji:'🧥'},
+    {id:'mw2',name:'Riviera Polo',brand:'SUNSPEL',price:'$115',rating:'4.6',reviews:'1K',cat:'Top',emoji:'👕'},
+    {id:'mw3',name:'Slim-Fit Stretch Chinos',brand:'INCOTEX',price:'$295',rating:'4.5',reviews:'800',cat:'Bottom',emoji:'👖'},
+    {id:'mw4',name:'Archie Brogues',brand:'GRENSON',price:'$310',rating:'4.6',reviews:'1K',cat:'Shoes',emoji:'👞'},
+    {id:'mw5',name:'Ombré Leather Travel Spray',brand:'TOM FORD',price:'$42',rating:'4.7',reviews:'6K',cat:'Accessory',emoji:'✨'},
+    {id:'mw6',name:'Resurrection Hand Wash',brand:'AESOP',price:'$43',rating:'4.6',reviews:'3K',cat:'Essential',emoji:'🧴'}]},
+  'mon-casual':{desc:"State Street on a mild Monday. Navy windbreaker, white tee, raw denim — the simplest outfit of the week and the most striking. The flower vendor's tulips add the only color you need. Spring confidence.",items:[
+    {id:'mc1',name:'Bi-Swing Windbreaker',brand:'POLO RALPH LAUREN',price:'$198',rating:'4.5',reviews:'2K',cat:'Outerwear',emoji:'🧥'},
+    {id:'mc2',name:'Classic Cotton T-Shirt',brand:'SUNSPEL',price:'$60',rating:'4.6',reviews:'3K',cat:'Top',emoji:'👕'},
+    {id:'mc3',name:'Petit New Standard Jeans',brand:'A.P.C.',price:'$220',rating:'4.5',reviews:'4K',cat:'Bottom',emoji:'👖'},
+    {id:'mc4',name:'BBall Low Sneaker',brand:'COMMON PROJECTS',price:'$405',rating:'4.5',reviews:'1K',cat:'Shoes',emoji:'👟'},
+    {id:'mc5',name:'M/S Shopper Tote',brand:'MISMO',price:'$265',rating:'4.5',reviews:'500',cat:'Accessory',emoji:'👜'},
+    {id:'mc6',name:'REPLICA Jazz Club Spray',brand:'MAISON MARGIELA',price:'$32',rating:'4.6',reviews:'8K',cat:'Essential',emoji:'✨'}]},
+  'mon-sport':{desc:"Cool-down walk on State Street after the last workout of the week. All-black everything, AirPods in, Chicago Theatre glowing behind you. The most urban, most polished athletic look. Earned it.",items:[
+    {id:'ms1',name:'Justice Clima Jacket',brand:'SATISFY',price:'$290',rating:'4.5',reviews:'500',cat:'Outerwear',emoji:'🧥'},
+    {id:'ms2',name:'Metal Vent Tech 2.0 Tee',brand:'LULULEMON',price:'$68',rating:'4.6',reviews:'3K',cat:'Top',emoji:'👕'},
+    {id:'ms3',name:'Surge Jogger',brand:'LULULEMON',price:'$118',rating:'4.7',reviews:'5K',cat:'Bottom',emoji:'👖'},
+    {id:'ms4',name:'Vomero 17',brand:'NIKE',price:'$160',rating:'4.5',reviews:'4K',cat:'Shoes',emoji:'👟'},
+    {id:'ms5',name:'AirPods Pro 2',brand:'APPLE',price:'$189',rating:'4.7',reviews:'95K',cat:'Accessory',emoji:'🎧'},
+    {id:'ms6',name:'Hydration Multiplier 16-Pack',brand:'LIQUID IV',price:'$24',rating:'4.6',reviews:'100K',cat:'Essential',emoji:'💧'}]}
+};
+
+let activeDay = 0, activeStyle = 'casual', pinnedSet = new Set();
+
+function render(){
+  const d = DAYS[activeDay];
+  const key = d.key+'-'+activeStyle;
+  const outfit = OUTFITS[key];
+  const imgSrc = 'images/'+d.key+'-'+activeStyle+'-'+TREATMENT+'.png';
+
+  // Day strip
+  document.getElementById('day-strip').innerHTML = DAYS.map((dy,i)=>`
+    <div class="day-tab ${i===activeDay?'active':''}" onclick="activeDay=${i};render()">
+      <div class="d-name">${dy.name}</div>
+      <div class="d-icon">${dy.icon}</div>
+      <div class="d-temp">${dy.high}°</div>
+      <div class="d-low">${dy.low}°</div>
+    </div>`).join('');
+
+  // Day detail
+  document.getElementById('day-detail').innerHTML = `
+    <div><h2 class="serif">${d.name}, ${d.date}</h2><div class="meta">${d.desc} · ${d.loc}</div></div>
+    <div class="pills"><span class="pill">💨 ${d.wind}mph</span><span class="pill">🌧️ ${d.precip}%</span></div>`;
+
+  // Style tabs
+  document.getElementById('style-tabs').innerHTML = STYLES.map(s=>`
+    <div class="style-tab ${s.id===activeStyle?'active':''}" onclick="activeStyle='${s.id}';render()">
+      ${s.icon} ${s.label}
+    </div>`).join('');
+
+  // Image
+  document.getElementById('look-image').innerHTML = `<img src="${imgSrc}" alt="${d.name} ${activeStyle} outfit" class="fade-up">`;
+
+  // Text
+  document.getElementById('outfit-text').innerHTML = `<p class="fade-up">${outfit.desc}</p>`;
+
+  // Products
+  document.getElementById('product-count').textContent = outfit.items.length+' items';
+  document.getElementById('products-grid').innerHTML = outfit.items.map(item=>`
+    <div class="product-card fade-up">
+      <div class="product-img"><img src="${PRODUCT_IMAGES[item.id]||''}" alt="${item.name}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:8px;background:#fff"></div>
+      <button class="product-pin ${pinnedSet.has(item.id)?'pinned':''}" onclick="event.stopPropagation();togglePin('${item.id}')">${pinnedSet.has(item.id)?'📌':'🤍'}</button>
+      <div class="product-cat">${item.cat}</div>
+      <div class="product-info">
+        <div class="product-brand">${item.brand}</div>
+        <div class="product-name">${item.name}</div>
+        <div class="product-row"><span class="product-price">${item.price}</span><span class="product-rating">★${item.rating} (${item.reviews})</span></div>
+        <a class="product-buy" href="${AMAZON_URLS[item.id]||'#'}" target="_blank" rel="noopener">Shop on Amazon →</a>
+      </div>
+    </div>`).join('');
+
+  updatePinBtn();
+}
+
+function togglePin(id){
+  if(pinnedSet.has(id)) pinnedSet.delete(id); else pinnedSet.add(id);
+  render();
+  if(document.getElementById('pinned-page').classList.contains('show')) renderPinned();
+}
+
+function updatePinBtn(){
+  const btn = document.querySelector('.pin-btn');
+  const count = document.getElementById('pin-count');
+  if(pinnedSet.size>0){btn.classList.add('active');count.textContent=`My Looks (${pinnedSet.size})`}
+  else{btn.classList.remove('active');count.textContent='My Looks'}
+}
+
+function togglePinned(){
+  const pp = document.getElementById('pinned-page');
+  const mc = document.getElementById('main-content');
+  if(pp.classList.contains('show')){pp.classList.remove('show');mc.classList.remove('hidden')}
+  else{pp.classList.add('show');mc.classList.add('hidden');renderPinned();window.scrollTo(0,0)}
+}
+
+function renderPinned(){
+  const allItems = Object.values(OUTFITS).flatMap(o=>o.items);
+  const seen = new Set();
+  const items = allItems.filter(i=>{if(pinnedSet.has(i.id)&&!seen.has(i.id)){seen.add(i.id);return true}return false});
+  document.getElementById('pinned-sub').textContent = items.length>0?items.length+' items saved from this week':'Pin items to build your shopping list';
+  document.getElementById('pinned-empty').style.display = items.length>0?'none':'block';
+  document.getElementById('pinned-grid').innerHTML = items.map(item=>`
+    <div class="product-card">
+      <div class="product-img"><img src="${PRODUCT_IMAGES[item.id]||''}" alt="${item.name}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:8px;background:#fff"></div>
+      <button class="product-pin pinned" onclick="event.stopPropagation();togglePin('${item.id}')">📌</button>
+      <div class="product-cat">${item.cat}</div>
+      <div class="product-info">
+        <div class="product-brand">${item.brand}</div>
+        <div class="product-name">${item.name}</div>
+        <div class="product-row"><span class="product-price">${item.price}</span><span class="product-rating">★${item.rating} (${item.reviews})</span></div>
+        <a class="product-buy" href="${AMAZON_URLS[item.id]||'#'}" target="_blank" rel="noopener">Shop on Amazon →</a>
+      </div>
+    </div>`).join('');
+}
+
+render();
+</script>
+</body>
+</html>
